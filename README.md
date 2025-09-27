@@ -2,6 +2,8 @@
 
 A home task to build microservices application structure for searching repositories on github site, managing favorites, and analyzing repository health metrics.
 
+## Tradeoffs & Next Steps
+
 ## Project Overview
 
 This application allows to only authenticated users to:
