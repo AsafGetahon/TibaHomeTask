@@ -1,0 +1,169 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: tibahometask-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-tibahometask}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - tibahometask-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: tibahometask-redis
+    ports:
+      - "6379:6379"
+    networks:
+      - tibahometask-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: tibahometask-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-guest}
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    networks:
+      - tibahometask-network
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  auth-service:
+    build:
+      context: .
+      dockerfile: src/Services/AuthService/Dockerfile
+    container_name: tibahometask-auth
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - DATABASE_CONNECTION=Host=postgres;Database=tibahometask;Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:-postgres}
+      - JWT_SECRET=${JWT_SECRET:-ThisIsAVerySecureSecretKeyForJWT2024!}
+      - JWT_ISSUER=${JWT_ISSUER:-TibaHomeTask}
+      - JWT_AUDIENCE=${JWT_AUDIENCE:-TibaHomeTaskUsers}
+    ports:
+      - "5001:5001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - tibahometask-network
+
+  search-service:
+    build:
+      context: .
+      dockerfile: src/Services/SearchService/Dockerfile
+    container_name: tibahometask-search
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - REDIS_CONNECTION=redis:6379
+      - GITHUB_TOKEN=${GITHUB_TOKEN}
+      - JWT_SECRET=${JWT_SECRET:-ThisIsAVerySecureSecretKeyForJWT2024!}
+      - JWT_ISSUER=${JWT_ISSUER:-TibaHomeTask}
+      - JWT_AUDIENCE=${JWT_AUDIENCE:-TibaHomeTaskUsers}
+    ports:
+      - "5002:5002"
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - tibahometask-network
+
+  favorites-service:
+    build:
+      context: .
+      dockerfile: src/Services/FavoritesService/Dockerfile
+    container_name: tibahometask-favorites
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - DATABASE_CONNECTION=Host=postgres;Database=tibahometask;Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:-postgres}
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_USER=${RABBITMQ_USER:-guest}
+      - RABBITMQ_PASSWORD=${RABBITMQ_PASSWORD:-guest}
+      - JWT_SECRET=${JWT_SECRET:-ThisIsAVerySecureSecretKeyForJWT2024!}
+      - JWT_ISSUER=${JWT_ISSUER:-TibaHomeTask}
+      - JWT_AUDIENCE=${JWT_AUDIENCE:-TibaHomeTaskUsers}
+    ports:
+      - "5003:5003"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - tibahometask-network
+
+  analysis-worker:
+    build:
+      context: .
+      dockerfile: src/Services/AnalysisWorker/Dockerfile
+    container_name: tibahometask-analysis
+    environment:
+      - DOTNET_ENVIRONMENT=Development
+      - DATABASE_CONNECTION=Host=postgres;Database=tibahometask;Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:-postgres}
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_USER=${RABBITMQ_USER:-guest}
+      - RABBITMQ_PASSWORD=${RABBITMQ_PASSWORD:-guest}
+      - GITHUB_TOKEN=${GITHUB_TOKEN}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - tibahometask-network
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: src/Gateway/ApiGateway/Dockerfile
+    container_name: tibahometask-gateway
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+    ports:
+      - "5000:5000"
+    depends_on:
+      - auth-service
+      - search-service
+      - favorites-service
+    networks:
+      - tibahometask-network
+
+  web:
+    build:
+      context: ./src/Client/tiba-home-task-client
+      dockerfile: Dockerfile
+    container_name: tibahometask-web
+    ports:
+      - "8080:80"
+    depends_on:
+      - api-gateway
+    networks:
+      - tibahometask-network
+
+volumes:
+  postgres-data:
+
+networks:
+  tibahometask-network:
+    driver: bridge

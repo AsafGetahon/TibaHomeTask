@@ -1,0 +1,12 @@
+C:\Projects\TibaHomeTask\src\Shared\Shared.Messaging\bin\Debug\net8.0\Shared.Messaging.deps.json
+C:\Projects\TibaHomeTask\src\Shared\Shared.Messaging\bin\Debug\net8.0\Shared.Messaging.dll
+C:\Projects\TibaHomeTask\src\Shared\Shared.Messaging\bin\Debug\net8.0\Shared.Messaging.pdb
+C:\Projects\TibaHomeTask\src\Shared\Shared.Messaging\obj\Debug\net8.0\Shared.Messaging.csproj.AssemblyReference.cache
+C:\Projects\TibaHomeTask\src\Shared\Shared.Messaging\obj\Debug\net8.0\Shared.Messaging.GeneratedMSBuildEditorConfig.editorconfig
+C:\Projects\TibaHomeTask\src\Shared\Shared.Messaging\obj\Debug\net8.0\Shared.Messaging.AssemblyInfoInputs.cache
+C:\Projects\TibaHomeTask\src\Shared\Shared.Messaging\obj\Debug\net8.0\Shared.Messaging.AssemblyInfo.cs
+C:\Projects\TibaHomeTask\src\Shared\Shared.Messaging\obj\Debug\net8.0\Shared.Messaging.csproj.CoreCompileInputs.cache
+C:\Projects\TibaHomeTask\src\Shared\Shared.Messaging\obj\Debug\net8.0\Shared.Messaging.dll
+C:\Projects\TibaHomeTask\src\Shared\Shared.Messaging\obj\Debug\net8.0\refint\Shared.Messaging.dll
+C:\Projects\TibaHomeTask\src\Shared\Shared.Messaging\obj\Debug\net8.0\Shared.Messaging.pdb
+C:\Projects\TibaHomeTask\src\Shared\Shared.Messaging\obj\Debug\net8.0\ref\Shared.Messaging.dll

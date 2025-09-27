@@ -1,0 +1,5 @@
+{
+  "AuthService, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "C:\\Projects\\TibaHomeTask\\src\\Services\\AuthService",
+  "Shared.Domain, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "C:\\Projects\\TibaHomeTask\\src\\Shared\\Shared.Domain",
+  "Shared.Infrastructure, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "C:\\Projects\\TibaHomeTask\\src\\Shared\\Shared.Infrastructure"
+}

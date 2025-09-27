@@ -1,0 +1,27 @@
+[
+  {
+    "Name": "New Profile",
+    "Projects": [
+      {
+        "Path": "src\\Services\\AuthService\\AuthService.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "src\\Services\\SearchService\\SearchService.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "src\\Services\\FavoritesService\\FavoritesService.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "src\\Services\\AnalysisWorker\\AnalysisWorker.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "src\\Gateway\\ApiGateway\\ApiGateway.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]
